@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Execution System</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #181818;
+    --border: #2a2a2a;
+    --amber: #f5a623;
+    --amber-dim: #7a5210;
+    --red: #e84040;
+    --green: #3ec97a;
+    --blue: #4a9eff;
+    --text: #e8e8e8;
+    --muted: #666;
+    --label: #999;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--amber);
+    padding: 28px 40px 24px;
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .header-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 3px;
+    color: var(--amber);
+    line-height: 1;
+  }
+
+  .header-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding-bottom: 6px;
+  }
+
+  .status-bar {
+    margin-left: auto;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 2px;
+    border: 1px solid;
+  }
+
+  .badge-active { color: var(--green); border-color: var(--green); background: rgba(62,201,122,0.08); }
+  .badge-hold   { color: var(--muted); border-color: var(--border); }
+  .badge-alert  { color: var(--amber); border-color: var(--amber); background: rgba(245,166,35,0.08); }
+
+  /* ── NAV TABS ── */
+  .nav {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    gap: 0;
+    overflow-x: auto;
+  }
+
+  .tab {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 14px 20px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s;
+    user-select: none;
+  }
+
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--amber); border-bottom-color: var(--amber); }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 40px 80px;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── SECTION HEADER ── */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 8px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 38px;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1;
+  }
+
+  .section-desc {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 36px;
+    max-width: 600px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px 28px;
+    margin-bottom: 16px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .time-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 3px 10px;
+    color: var(--amber);
+    white-space: nowrap;
+  }
+
+  .task-name {
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text);
+  }
+
+  .task-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 2px;
+    margin-left: auto;
+  }
+
+  .tag-client { background: rgba(245,166,35,0.15); color: var(--amber); }
+  .tag-growth { background: rgba(74,158,255,0.12); color: var(--blue); }
+  .tag-asset  { background: rgba(62,201,122,0.12); color: var(--green); }
+  .tag-buffer { background: rgba(255,255,255,0.04); color: var(--muted); }
+
+  .task-steps {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .task-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    color: #ccc;
+  }
+
+  .step-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    min-width: 20px;
+    padding-top: 2px;
+  }
+
+  .focus-bar {
+    margin-top: 14px;
+    background: var(--surface2);
+    border-radius: 2px;
+    height: 3px;
+    overflow: hidden;
+  }
+
+  .focus-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--amber);
+  }
+
+  .rule-note {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    border-left: 2px solid var(--amber-dim);
+    padding-left: 10px;
+  }
+
+  /* BUFFER cards */
+  .buffer-card {
+    background: var(--surface2);
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+
+  .buffer-card .time-pill { color: var(--muted); border-color: #333; }
+  .buffer-card .task-name { font-size: 14px; color: var(--muted); font-weight: 400; }
+
+  /* ── DECISION TREE ── */
+  .tree-wrap { display: flex; flex-direction: column; gap: 0; }
+
+  .tree-node {
+    display: flex;
+    gap: 0;
+    position: relative;
+  }
+
+  .tree-spine {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 48px;
+    flex-shrink: 0;
+  }
+
+  .node-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    flex-shrink: 0;
+    z-index: 1;
+  }
+
+  .circle-start { background: var(--red); color: #fff; }
+  .circle-step  { background: var(--surface2); border: 2px solid var(--amber); color: var(--amber); }
+  .circle-end   { background: var(--green); color: #fff; }
+
+  .tree-line {
+    flex: 1;
+    width: 2px;
+    background: var(--border);
+    margin: 0 auto;
+  }
+
+  .tree-content {
+    padding: 4px 0 28px 20px;
+    flex: 1;
+  }
+
+  .tree-title {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+    margin-bottom: 4px;
+    padding-top: 6px;
+  }
+
+  .tree-body {
+    font-size: 13px;
+    color: #aaa;
+    line-height: 1.6;
+  }
+
+  .tree-body strong { color: var(--amber); }
+
+  .branch {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .branch-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #bbb;
+  }
+
+  .branch-arrow {
+    color: var(--amber);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding-top: 1px;
+    flex-shrink: 0;
+  }
+
+  /* ── ROADMAP ── */
+  .roadmap-svg-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 24px;
+    overflow-x: auto;
+  }
+
+  svg text { font-family: 'DM Sans', sans-serif; }
+
+  .roadmap-legend {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+
+  /* ── RULES ── */
+  .rule-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 14px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .rule-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--red);
+    line-height: 1;
+    flex-shrink: 0;
+    width: 32px;
+  }
+
+  .rule-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  .rule-body {
+    font-size: 14px;
+    color: #aaa;
+    line-height: 1.6;
+  }
+
+  .rule-body strong { color: var(--text); }
+
+  .rule-enforcement {
+    margin-top: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--red);
+    letter-spacing: 0.5px;
+  }
+
+  /* ── PRIORITY OVERVIEW ── */
+  .priority-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .priority-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px 18px;
+    min-width: 160px;
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .priority-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .pc-1::before { background: var(--amber); }
+  .pc-2::before { background: var(--blue); }
+  .pc-3::before { background: var(--green); }
+  .pc-4::before { background: #9b59b6; }
+  .pc-5::before { background: var(--muted); }
+
+  .pc-rank {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .pc-name {
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .pc-why {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .pc-status {
+    margin-top: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .status-active { color: var(--green); }
+  .status-prog   { color: var(--blue); }
+  .status-pend   { color: var(--muted); }
+  .status-hold   { color: var(--red); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .header { padding: 20px; }
+    .header-title { font-size: 36px; }
+    .nav { padding: 0 16px; }
+    .main { padding: 24px 16px 60px; }
+    .section-title { font-size: 28px; }
+    .priority-row { flex-direction: column; }
+    .priority-card { min-width: unset; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-sub">Freelance Video Producer · Daily Execution System</div>
+    <div class="header-title">YOUR EXECUTION SYSTEM</div>
+  </div>
+  <div class="status-bar">
+    <span class="badge badge-active">Helvi: Active</span>
+    <span class="badge badge-active">YouTube: Active</span>
+    <span class="badge badge-alert">Portfolio: In Progress</span>
+    <span class="badge badge-hold">Outreach: On Hold</span>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="tab active" onclick="showSection('schedule', this)">📅 Daily Schedule</div>
+  <div class="tab" onclick="showSection('stuck', this)">🚦 If Stuck Protocol</div>
+  <div class="tab" onclick="showSection('roadmap', this)">🗺️ Visual Roadmap</div>
+  <div class="tab" onclick="showSection('rules', this)">⚠️ Anti-Perfectionism</div>
+</div>
+
+<div class="main">
+
+  <!-- ═══════════════════════════════════
+       SECTION 1: DAILY SCHEDULE
+  ═══════════════════════════════════ -->
+  <div id="section-schedule" class="section active">
+
+    <div class="section-label">Section 01</div>
+    <div class="section-title">DAILY TIME-BLOCK PLAN</div>
+    <div class="section-desc">One task per block. No switching mid-block. Your only job is to show up at the right time and do the listed step — nothing more.</div>
+
+    <!-- Priority Overview -->
+    <div class="priority-row">
+      <div class="priority-card pc-1">
+        <div class="pc-rank">Priority 01</div>
+        <div class="pc-name">Helvi Video</div>
+        <div class="pc-why">Client money. Immediate. Non-negotiable.</div>
+        <div class="pc-status status-active">● Active</div>
+      </div>
+      <div class="priority-card pc-2">
+        <div class="pc-rank">Priority 02</div>
+        <div class="pc-name">YouTube</div>
+        <div class="pc-why">Long-term pipeline. Client acquisition engine.</div>
+        <div class="pc-status status-active">● Active</div>
+      </div>
+      <div class="priority-card pc-3">
+        <div class="pc-rank">Priority 03</div>
+        <div class="pc-name">Portfolio</div>
+        <div class="pc-why">Gate before outreach. Must ship.</div>
+        <div class="pc-status status-prog">● In Progress</div>
+      </div>
+      <div class="priority-card pc-4">
+        <div class="pc-rank">Priority 04</div>
+        <div class="pc-name">Lead List</div>
+        <div class="pc-why">50 qualified leads. Needs portfolio first.</div>
+        <div class="pc-status status-pend">○ Pending</div>
+      </div>
+      <div class="priority-card pc-5">
+        <div class="pc-rank">Priority 05</div>
+        <div class="pc-name">Outreach</div>
+        <div class="pc-why">Last step. Do not touch yet.</div>
+        <div class="pc-status status-hold">✕ On Hold</div>
+      </div>
+    </div>
+
+    <!-- Time Blocks -->
+
+    <div class="card">
+      <div class="card-header">
+        <div class="time-pill">7:00 – 7:30 AM</div>
+        <div class="task-name">Morning Boot-Up</div>
+        <span class="task-tag tag-buffer">Buffer</span>
+      </div>
+      <ul class="task-steps">
+        <li><span class="step-num">→</span> Open this document. Read your priorities.</li>
+        <li><span class="step-num">→</span> Write ONE sentence: "Today I will finish _____ for Helvi."</li>
+        <li><span class="step-num">→</span> No phone, no reels. Coffee is allowed.</li>
+      </ul>
+      <div class="rule-note">PURPOSE: This replaces the "where do I start?" spiral. You start here, every day.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="time-pill">7:30 – 11:00 AM</div>
+        <div class="task-name">HELVI VIDEO PRODUCTION</div>
+        <span class="task-tag tag-client">Client Work</span>
+      </div>
+      <ul class="task-steps">
+        <li><span class="step-num">01</span> Identify which Helvi sub-step you're on today (Script / Voiceover / Edit VO / B-rolls / Final Edit)</li>
+        <li><span class="step-num">02</span> Work ONLY that step. Do not jump ahead or backward.</li>
+        <li><span class="step-num">03</span> Use already-scraped B-roll first. Only scrape new if nothing fits — max 30 min on scraping.</li>
+        <li><span class="step-num">04</span> At 10:45 AM — STOP. Save your file. Write one sentence on what's next.</li>
+      </ul>
+      <div class="focus-bar"><div class="focus-fill" style="width:90%"></div></div>
+      <div class="rule-note">HARD STOP at 11:00 AM regardless of where you are. Progress over perfection.</div>
+    </div>
+
+    <div class="buffer-card">
+      <div class="time-pill">11:00 – 11:20 AM</div>
+      <div class="task-name">Break + Mental reset — walk, water, stretch. No screens.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="time-pill">11:20 AM – 1:30 PM</div>
+        <div class="task-name">YOUTUBE VIDEO PRODUCTION</div>
+        <span class="task-tag tag-growth">Long-Term Growth</span>
+      </div>
+      <ul class="task-steps">
+        <li><span class="step-num">01</span> Check which YouTube sub-step you're on (Topic → Script bullets → Visualize → Room → Shoot → Edit → Post)</li>
+        <li><span class="step-num">02</span> Script = bullet points only. 5–8 bullets per segment. No full sentences. Natural talk.</li>
+        <li><span class="step-num">03</span> Visualize the video BEFORE room setup — saves time.</li>
+        <li><span class="step-num">04</span> At 1:15 PM — STOP. Document where you are.</li>
+      </ul>
+      <div class="focus-bar"><div class="focus-fill" style="width:75%; background: var(--blue)"></div></div>
+      <div class="rule-note">2 hours and 10 minutes max. This block exists to keep YouTube moving — not to finish it in one day.</div>
+    </div>
+
+    <div class="buffer-card">
+      <div class="time-pill">1:30 – 2:30 PM</div>
+      <div class="task-name">Lunch + proper rest. Step away from work entirely.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="time-pill">2:30 – 4:00 PM</div>
+        <div class="task-name">PORTFOLIO</div>
+        <span class="task-tag tag-asset">Asset Build</span>
+      </div>
+      <ul class="task-steps">
+        <li><span class="step-num">01</span> Today's one task: pick ONE of — Review / Add page / Finalize section / Deploy step</li>
+        <li><span class="step-num">02</span> Do not redesign things you already approved. Move forward only.</li>
+        <li><span class="step-num">03</span> At 3:45 PM — stop editing. Write: "Portfolio is ___% done. Next step: ___"</li>
+      </ul>
+      <div class="focus-bar"><div class="focus-fill" style="width:55%; background: var(--green)"></div></div>
+      <div class="rule-note">1.5 hours. Portfolio ships when it's good enough, not when it's perfect.</div>
+    </div>
+
+    <div class="buffer-card">
+      <div class="time-pill">4:00 – 4:20 PM</div>
+      <div class="task-name">Transition break — no work decisions. Refresh before final block.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="time-pill">4:20 – 5:30 PM</div>
+        <div class="task-name">OVERFLOW / CATCH-UP BLOCK</div>
+        <span class="task-tag tag-buffer">Flex</span>
+      </div>
+      <ul class="task-steps">
+        <li><span class="step-num">→</span> If Helvi is behind: return to it here. Priority #1 always.</li>
+        <li><span class="step-num">→</span> If Helvi is on track: use for YouTube or Portfolio continuation.</li>
+        <li><span class="step-num">→</span> If you're exhausted: do lead list research (low-effort, no creativity needed).</li>
+        <li><span class="step-num">→</span> If everything's on track: stop early. Protect your energy.</li>
+      </ul>
+      <div class="rule-note">This block is a pressure valve. Do NOT skip it to "push through" on a single task.</div>
+    </div>
+
+    <div class="buffer-card">
+      <div class="time-pill">5:30 – 6:00 PM</div>
+      <div class="task-name">Daily Shutdown — update task statuses, close files, write tomorrow's ONE Helvi goal.</div>
+    </div>
+
+  </div>
+
+
+  <!-- ═══════════════════════════════════
+       SECTION 2: IF STUCK PROTOCOL
+  ═══════════════════════════════════ -->
+  <div id="section-stuck" class="section">
+
+    <div class="section-label">Section 02</div>
+    <div class="section-title">IF STUCK DECISION PROTOCOL</div>
+    <div class="section-desc">When your brain locks up — follow this top to bottom. No skipping steps. No thinking. Just execute the next number.</div>
+
+    <div class="tree-wrap">
+
+      <div class="tree-node">
+        <div class="tree-spine">
+          <div class="node-circle circle-start">!</div>
+          <div class="tree-line"></div>
+        </div>
+        <div class="tree-content">
+          <div class="tree-title">STUCK STATE DETECTED</div>
+          <div class="tree-body">You're sitting idle. You've been scrolling. You feel overwhelmed. You don't know what to do. <strong>This is your entry point.</strong> Go to Step 1 immediately.</div>
+        </div>
+      </div>
+
+      <div class="tree-node">
+        <div class="tree-spine">
+          <div class="node-circle circle-step">1</div>
+          <div class="tree-line"></div>
+        </div>
+        <div class="tree-content">
+          <div class="tree-title">IDENTIFY THE CLOCK</div>
+          <div class="tree-body">What time is it right now? Match it to your time blocks above.<br><br>
+          <div class="branch">
+            <div class="branch-item"><span class="branch-arrow">→</span> 7:30–11:00 AM → You should be on <strong>Helvi</strong></div>
+            <div class="branch-item"><span class="branch-arrow">→</span> 11:20 AM–1:30 PM → You should be on <strong>YouTube</strong></div>
+            <div class="branch-item"><span class="branch-arrow">→</span> 2:30–4:00 PM → You should be on <strong>Portfolio</strong></div>
+            <div class="branch-item"><span class="branch-arrow">→</span> 4:20–5:30 PM → You should be in <strong>Overflow</strong></div>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tree-node">
+        <div class="tree-spine">
+          <div class="node-circle circle-step">2</div>
+          <div class="tree-line"></div>
+        </div>
+        <div class="tree-content">
+          <div class="tree-title">OPEN THE RIGHT FILE</div>
+          <div class="tree-body">
+            Just open the project file. <strong>Do not start working yet.</strong> Just open it and look at it for 60 seconds.<br><br>
+            If you don't know which file to open → open the Helvi project file. Always.<br><br>
+            <div class="branch">
+              <div class="branch-item"><span class="branch-arrow">→</span> File is open? → Go to Step 3</div>
+              <div class="branch-item"><span class="branch-arrow">→</span> Can't find the file? → Spend max 5 mins locating it. Then go to Step 3.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tree-node">
+        <div class="tree-spine">
+          <div class="node-circle circle-step">3</div>
+          <div class="tree-line"></div>
+        </div>
+        <div class="tree-content">
+          <div class="tree-title">FIND THE LAST SAVED PROGRESS NOTE</div>
+          <div class="tree-body">
+            Every day at shutdown you wrote: <em>"Next step: ___"</em>. Find that note.<br><br>
+            <div class="branch">
+              <div class="branch-item"><span class="branch-arrow">→</span> Found it → That is your task. Do only that. Go to Step 4.</div>
+              <div class="branch-item"><span class="branch-arrow">→</span> No note exists → For Helvi: go to the earliest unfinished sub-step in the sequence (Script → VO → Edit VO → B-roll → Final Edit)</div>
+              <div class="branch-item"><span class="branch-arrow">→</span> Still confused → The task is: write the script for Helvi. Start typing. Anything.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tree-node">
+        <div class="tree-spine">
+          <div class="node-circle circle-step">4</div>
+          <div class="tree-line"></div>
+        </div>
+        <div class="tree-content">
+          <div class="tree-title">DO THE SMALLEST POSSIBLE ACTION</div>
+          <div class="tree-body">
+            Not the whole task. Not a perfect version. The <strong>smallest action</strong>:<br><br>
+            <div class="branch">
+              <div class="branch-item"><span class="branch-arrow">→</span> Script stuck → Write one bullet point. One.</div>
+              <div class="branch-item"><span class="branch-arrow">→</span> Editing stuck → Make one cut. Move one clip.</div>
+              <div class="branch-item"><span class="branch-arrow">→</span> Portfolio stuck → Change one element. Resize one thing.</div>
+              <div class="branch-item"><span class="branch-arrow">→</span> YouTube stuck → Write the title of the video. Just the title.</div>
+            </div>
+            <br>Once you do the small action, the momentum takes over. This is physics, not motivation.
+          </div>
+        </div>
+      </div>
+
+      <div class="tree-node">
+        <div class="tree-spine">
+          <div class="node-circle circle-step">5</div>
+          <div class="tree-line"></div>
+        </div>
+        <div class="tree-content">
+          <div class="tree-title">STILL STUCK AFTER 10 MINUTES?</div>
+          <div class="tree-body">
+            Do not stay frozen. Move to a lower-friction task immediately:<br><br>
+            <div class="branch">
+              <div class="branch-item"><span class="branch-arrow">→</span> Can't do Helvi creative work → Do B-roll organization instead (mechanical, no creativity needed)</div>
+              <div class="branch-item"><span class="branch-arrow">→</span> Can't do YouTube script → Watch 2 reference videos from your niche. Take notes. That IS work.</div>
+              <div class="branch-item"><span class="branch-arrow">→</span> Can't do Portfolio design → Just write the copy text in a notes file. Design later.</div>
+              <div class="branch-item"><span class="branch-arrow">→</span> Can't do anything creative → Compile your lead list. It's mechanical. Anyone can do it stuck.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tree-node">
+        <div class="tree-spine">
+          <div class="node-circle circle-end">✓</div>
+        </div>
+        <div class="tree-content">
+          <div class="tree-title">YOU ARE MOVING</div>
+          <div class="tree-body">Moving on a lower-priority task is infinitely better than doing nothing. <strong>Momentum is the goal, not perfection.</strong> When energy returns, go back to priority order.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════
+       SECTION 3: VISUAL ROADMAP
+  ═══════════════════════════════════ -->
+  <div id="section-roadmap" class="section">
+
+    <div class="section-label">Section 03</div>
+    <div class="section-title">VISUAL ROADMAP</div>
+    <div class="section-desc">A bird's-eye view of all 5 tasks, their flow, and where you can get stuck. Print this or keep it open. Glance at it when overwhelmed.</div>
+
+    <div class="roadmap-svg-wrap">
+      <svg viewBox="0 0 900 560" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:560px">
+        <!-- Background grid lines -->
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a1a1a" stroke-width="0.5"/>
+          </pattern>
+          <marker id="arrow-amber" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#f5a623"/>
+          </marker>
+          <marker id="arrow-gray" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#444"/>
+          </marker>
+          <marker id="arrow-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#e84040"/>
+          </marker>
+        </defs>
+
+        <rect width="900" height="560" fill="url(#grid)"/>
+
+        <!-- ── YOU (center) ── -->
+        <circle cx="450" cy="280" r="52" fill="#1a1a1a" stroke="#f5a623" stroke-width="2.5"/>
+        <text x="450" y="273" text-anchor="middle" fill="#f5a623" font-family="'Bebas Neue', sans-serif" font-size="18" letter-spacing="2">YOU</text>
+        <text x="450" y="291" text-anchor="middle" fill="#888" font-family="'DM Mono', monospace" font-size="9" letter-spacing="1">VIDEO PRODUCER</text>
+
+        <!-- ── TASK 1: Helvi (top left) ── -->
+        <rect x="32" y="52" width="168" height="104" rx="4" fill="#1c1606" stroke="#f5a623" stroke-width="1.5"/>
+        <text x="46" y="76" fill="#f5a623" font-family="'Bebas Neue', sans-serif" font-size="16" letter-spacing="1.5">HELVI VIDEO</text>
+        <text x="46" y="90" fill="#888" font-family="'DM Mono', monospace" font-size="8">CLIENT · PRIORITY 1</text>
+        <text x="46" y="110" fill="#ccc" font-family="'DM Sans', sans-serif" font-size="9">Script → Voiceover</text>
+        <text x="46" y="124" fill="#ccc" font-family="'DM Sans', sans-serif" font-size="9">Edit VO → B-rolls</text>
+        <text x="46" y="138" fill="#ccc" font-family="'DM Sans', sans-serif" font-size="9">Final Edit</text>
+
+        <!-- Arrow: Helvi → You -->
+        <line x1="200" y1="120" x2="396" y2="242" stroke="#f5a623" stroke-width="2" marker-end="url(#arrow-amber)" stroke-dasharray="0"/>
+
+        <!-- ── TASK 2: YouTube (top right) ── -->
+        <rect x="700" y="52" width="168" height="120" rx="4" fill="#06101c" stroke="#4a9eff" stroke-width="1.5"/>
+        <text x="714" y="76" fill="#4a9eff" font-family="'Bebas Neue', sans-serif" font-size="16" letter-spacing="1.5">YOUTUBE</text>
+        <text x="714" y="90" fill="#888" font-family="'DM Mono', monospace" font-size="8">GROWTH · PRIORITY 2</text>
+        <text x="714" y="110" fill="#ccc" font-family="'DM Sans', sans-serif" font-size="9">Topic → Bullet Script</text>
+        <text x="714" y="124" fill="#ccc" font-family="'DM Sans', sans-serif" font-size="9">Visualize → Shoot</text>
+        <text x="714" y="138" fill="#ccc" font-family="'DM Sans', sans-serif" font-size="9">Edit → Post</text>
+        <text x="714" y="155" fill="#555" font-family="'DM Mono', monospace" font-size="8">No word-for-word scripts</text>
+
+        <!-- Arrow: YouTube → You -->
+        <line x1="700" y1="130" x2="502" y2="244" stroke="#4a9eff" stroke-width="1.5" marker-end="url(#arrow-gray)"/>
+
+        <!-- ── TASK 3: Portfolio (bottom left) ── -->
+        <rect x="32" y="388" width="168" height="104" rx="4" fill="#061c0e" stroke="#3ec97a" stroke-width="1.5"/>
+        <text x="46" y="412" fill="#3ec97a" font-family="'Bebas Neue', sans-serif" font-size="16" letter-spacing="1.5">PORTFOLIO</text>
+        <text x="46" y="426" fill="#888" font-family="'DM Mono', monospace" font-size="8">ASSET · PRIORITY 3</text>
+        <text x="46" y="446" fill="#ccc" font-family="'DM Sans', sans-serif" font-size="9">Review → Add pages</text>
+        <text x="46" y="460" fill="#ccc" font-family="'DM Sans', sans-serif" font-size="9">Finalize → Deploy</text>
+        <text x="46" y="474" fill="#555" font-family="'DM Mono', monospace" font-size="8">Ship it. Don't perfect it.</text>
+
+        <!-- Arrow: Portfolio → Lead List -->
+        <line x1="200" y1="450" x2="312" y2="450" stroke="#3ec97a" stroke-width="1.5" marker-end="url(#arrow-gray)"/>
+
+        <!-- Arrow: Portfolio → You -->
+        <line x1="200" y1="410" x2="398" y2="318" stroke="#3ec97a" stroke-width="1.5" marker-end="url(#arrow-gray)" stroke-dasharray="5,4"/>
+
+        <!-- ── TASK 4: Lead List (bottom center) ── -->
+        <rect x="312" y="420" width="150" height="90" rx="4" fill="#130a1e" stroke="#9b59b6" stroke-width="1.2"/>
+        <text x="326" y="444" fill="#9b59b6" font-family="'Bebas Neue', sans-serif" font-size="15" letter-spacing="1.5">LEAD LIST</text>
+        <text x="326" y="458" fill="#888" font-family="'DM Mono', monospace" font-size="8">PENDING · PRIORITY 4</text>
+        <text x="326" y="476" fill="#ccc" font-family="'DM Sans', sans-serif" font-size="9">Compile 50 qualified</text>
+        <text x="326" y="490" fill="#ccc" font-family="'DM Sans', sans-serif" font-size="9">leads. Awaits portfolio.</text>
+
+        <!-- Arrow: Lead List → Outreach -->
+        <line x1="462" y1="465" x2="572" y2="465" stroke="#555" stroke-width="1.5" marker-end="url(#arrow-gray)" stroke-dasharray="4,4"/>
+
+        <!-- ── TASK 5: Outreach (bottom right) ── -->
+        <rect x="572" y="420" width="150" height="90" rx="4" fill="#1a0a0a" stroke="#444" stroke-width="1.2" stroke-dasharray="5,3"/>
+        <text x="586" y="444" fill="#555" font-family="'Bebas Neue', sans-serif" font-size="15" letter-spacing="1.5">OUTREACH</text>
+        <text x="586" y="458" fill="#444" font-family="'DM Mono', monospace" font-size="8">ON HOLD · PRIORITY 5</text>
+        <text x="586" y="476" fill="#555" font-family="'DM Sans', sans-serif" font-size="9">Do NOT touch yet.</text>
+        <text x="586" y="490" fill="#555" font-family="'DM Sans', sans-serif" font-size="9">Waits for leads.</text>
+
+        <!-- ── STUCK ZONES ── -->
+        <!-- Stuck bubble near Helvi arrow -->
+        <ellipse cx="306" cy="192" rx="44" ry="20" fill="#1a0a0a" stroke="#e84040" stroke-width="1" stroke-dasharray="3,2"/>
+        <text x="306" y="188" text-anchor="middle" fill="#e84040" font-family="'DM Mono', monospace" font-size="8">STUCK?</text>
+        <text x="306" y="200" text-anchor="middle" fill="#888" font-family="'DM Mono', monospace" font-size="7">→ Protocol S.2</text>
+
+        <!-- Stuck bubble near YouTube arrow -->
+        <ellipse cx="598" cy="192" rx="44" ry="20" fill="#1a0a0a" stroke="#e84040" stroke-width="1" stroke-dasharray="3,2"/>
+        <text x="598" y="188" text-anchor="middle" fill="#e84040" font-family="'DM Mono', monospace" font-size="8">STUCK?</text>
+        <text x="598" y="200" text-anchor="middle" fill="#888" font-family="'DM Mono', monospace" font-size="7">→ Protocol S.2</text>
+
+        <!-- Stuck bubble portfolio -->
+        <ellipse cx="264" cy="360" rx="52" ry="20" fill="#1a0a0a" stroke="#e84040" stroke-width="1" stroke-dasharray="3,2"/>
+        <text x="264" y="356" text-anchor="middle" fill="#e84040" font-family="'DM Mono', monospace" font-size="8">PERFECTIONISM</text>
+        <text x="264" y="368" text-anchor="middle" fill="#888" font-family="'DM Mono', monospace" font-size="7">→ Rule #2</text>
+
+        <!-- ── PRIORITY FLOW LABEL ── -->
+        <text x="450" y="26" text-anchor="middle" fill="#444" font-family="'DM Mono', monospace" font-size="9" letter-spacing="2">PRIORITY FLOW: 1 → 2 → 3 → 4 → 5</text>
+
+        <!-- Time labels on arrows -->
+        <text x="240" y="154" fill="#7a5210" font-family="'DM Mono', monospace" font-size="8">7:30–11:00AM</text>
+        <text x="560" y="154" fill="#2a4a6a" font-family="'DM Mono', monospace" font-size="8">11:20AM–1:30PM</text>
+        <text x="156" y="374" fill="#1a5c32" font-family="'DM Mono', monospace" font-size="8">2:30–4:00PM</text>
+
+      </svg>
+
+      <div class="roadmap-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#f5a623"></div> Helvi (Priority 1) — solid line</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4a9eff"></div> YouTube (Priority 2)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#3ec97a"></div> Portfolio (Priority 3) — dashed = optional link</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#9b59b6"></div> Lead List (Pending)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#444"></div> Outreach (On Hold) — dashed border</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#e84040"></div> Known stuck points</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="task-name">How to Use This Map</div>
+      </div>
+      <ul class="task-steps">
+        <li><span class="step-num">1.</span> You are always at the center circle. The tasks orbit you — they don't pile on top of you.</li>
+        <li><span class="step-num">2.</span> Follow the flow: always start at Helvi (top left) and work clockwise by priority.</li>
+        <li><span class="step-num">3.</span> Red ellipses = known stuck points. Each one has a labeled escape route (Protocol or Rule).</li>
+        <li><span class="step-num">4.</span> The dashed Outreach box is there as a reminder: it exists, but it's not your concern yet.</li>
+        <li><span class="step-num">5.</span> Print or screenshot this. Keep it at your desk. Look at it when you're spinning out.</li>
+      </ul>
+    </div>
+
+  </div>
+
+
+  <!-- ═══════════════════════════════════
+       SECTION 4: ANTI-PERFECTIONISM
+  ═══════════════════════════════════ -->
+  <div id="section-rules" class="section">
+
+    <div class="section-label">Section 04</div>
+    <div class="section-title">ANTI-PERFECTIONISM RULES</div>
+    <div class="section-desc">These are not suggestions. They are guardrails. When you break one, you are stealing time from your other priorities.</div>
+
+    <div class="rule-card">
+      <div class="rule-num">1</div>
+      <div>
+        <div class="rule-title">THE HARD STOP RULE — Every task block ends on time. Period.</div>
+        <div class="rule-body">When the block timer ends, you stop. You save your file. You write the next step. <strong>It does not matter if it "feels" unfinished.</strong> Unfinished progress that moves forward beats stalled perfection every time. Helvi stops at 11:00 AM. YouTube stops at 1:30 PM. Portfolio stops at 4:00 PM. No exceptions.</div>
+        <div class="rule-enforcement">ENFORCEMENT → Set a phone alarm for 10 mins before block end as a warning. One alarm. Non-negotiable.</div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-num">2</div>
+      <div>
+        <div class="rule-title">THE "GOOD ENOUGH TO MOVE" RULE — 80% done is shippable.</div>
+        <div class="rule-body">If something is 80% done and functional, it moves forward. This applies to: Helvi video cuts, portfolio pages, YouTube thumbnails. The last 20% is polish — and polish happens only after the whole project is structurally complete, <strong>never in the middle of it</strong>. Ask yourself: "Can this move to the next step?" If yes — move it.</div>
+        <div class="rule-enforcement">ENFORCEMENT → Write "80% = MOVE" on a sticky note. Put it on your monitor.</div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-num">3</div>
+      <div>
+        <div class="rule-title">THE TUNNEL VISION TAX — If you go over-time on a task, you owe the next task equal time.</div>
+        <div class="rule-body">If you spend an extra 30 minutes on Helvi beyond 11:00 AM, you <strong>must</strong> give YouTube an extra 30 minutes to compensate. This makes the cost of perfectionism visible and immediate. It also prevents one task from silently stealing all the budget. Track it: "I overran Helvi by ___ minutes. YouTube gets +___ minutes today."</div>
+        <div class="rule-enforcement">ENFORCEMENT → Keep a tally in a notes file. One line per day.</div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-num">4</div>
+      <div>
+        <div class="rule-title">THE B-ROLL FIRST RULE — Use what you have. New scraping is a last resort.</div>
+        <div class="rule-body">Before searching for new B-roll for Helvi, you must fully review your already-scraped folder. If you find something 70% fitting, <strong>use it</strong>. Searching for perfect footage is a procrastination trap dressed as productivity. New scraping budget: <strong>30 minutes maximum per session</strong>. After that, use what exists or mark it for later.</div>
+        <div class="rule-enforcement">ENFORCEMENT → Scraped folder gets reviewed first. Always. Every time. Non-negotiable.</div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-num">5</div>
+      <div>
+        <div class="rule-title">THE IDENTITY RULE — You are a producer who ships, not an artist who perfects.</div>
+        <div class="rule-body">Perfectionism feels like high standards. It isn't. It's fear of judgment disguised as quality control. <strong>Clients don't pay for perfect — they pay for delivered.</strong> YouTube doesn't reward flawless — it rewards consistent. Every day you don't ship is a day your portfolio, your channel, and your pipeline stall. Ship the thing. Improve on the next one.</div>
+        <div class="rule-enforcement">ENFORCEMENT → Read this rule every morning during your boot-up block.</div>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /main -->
+
+<script>
+  function showSection(id, tab) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('section-' + id).classList.add('active');
+    tab.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>
